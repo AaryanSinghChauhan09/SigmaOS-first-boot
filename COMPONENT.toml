@@ -1,14 +1,9 @@
 [component]
 name = "SigmaOS-first-boot"
 version = "0.1.0"
-maturity = "alpha"
-tier = 4
-owner = "SigmaOS Team"
-purpose = "First-run configuration, default theme activation, and user profile setup"
-dependencies = ["SigmaOS-installer", "SigmaOS-theme"]
+description = "Post-install first-boot wizard for SigmaOS"
+language = "rust"
 
-[consolidation]
-status = "consolidated"
-into = "SigmaOS-systemd-firstboot"
-date = "2026-12-07"
-note = "Generated scaffold stub; working implementation already exists in SigmaOS-systemd-firstboot. Repo archived (reversible via unarchive)."
+[cross_references]
+consumed_by = ["SigmaOS-ISO"]
+consumes = ["SigmaOS-mirror", "SigmaOS-config-system", "SigmaOS-update-system", "SigmaOS-arch-system-optimizer"]

@@ -4,10 +4,13 @@
 //! with --print-plan). Applying needs root; --defaults skips prompting and
 //! uses the built-in defaults (automated installs).
 
+#![forbid(unsafe_code)]
+
 use sigmaos_first_boot::wizard::{Answers, Prompter, SetupAction, Step, Wizard, WizardError};
 use std::io::{self, Write};
 use std::path::Path;
 use std::process::Command;
+use tracing::{error, info};
 
 struct ConsolePrompter;
 
@@ -48,26 +51,28 @@ fn run_cmd(args: &[&str]) -> Result<(), String> {
     }
 }
 
+/// Write `content` to `path` atomically: write to `<path>.tmp` then rename.
+fn atomic_write(path: &str, content: &str) -> Result<(), String> {
+    let tmp = format!("{path}.tmp");
+    std::fs::write(&tmp, content).map_err(|e| format!("{tmp}: {e}"))?;
+    std::fs::rename(&tmp, path).map_err(|e| format!("rename {tmp} -> {path}: {e}"))
+}
+
 fn apply_locale(language: &str) -> Result<(), String> {
     let locale = format!("{language}.UTF-8");
-    std::fs::write("/etc/locale.conf", format!("LANG={locale}\n"))
-        .map_err(|e| format!("/etc/locale.conf: {e}"))?;
+    atomic_write("/etc/locale.conf", &format!("LANG={locale}\n"))?;
     run_cmd(&["locale-gen", &locale])
 }
 
 fn apply_keyboard(layout: &str) -> Result<(), String> {
-    std::fs::write("/etc/vconsole.conf", format!("KEYMAP={layout}\n"))
-        .map_err(|e| format!("/etc/vconsole.conf: {e}"))?;
+    atomic_write("/etc/vconsole.conf", &format!("KEYMAP={layout}\n"))?;
     let dir = "/etc/X11/xorg.conf.d";
-    if std::path::Path::new(dir).is_dir() {
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        std::fs::write(
-            format!("{dir}/00-keyboard.conf"),
-            format!("Section \"InputClass\"\n  Identifier \"sigmaos-keyboard\"\n  MatchIsKeyboard \"yes\"\n  Option \"XkbLayout\" \"{layout}\"\nEndSection\n"),
-        )
-        .map_err(|e| format!("{dir}/00-keyboard.conf: {e}"))?;
-    }
-    Ok(())
+    // create_dir_all is idempotent; no need to guard on existence
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    atomic_write(
+        &format!("{dir}/00-keyboard.conf"),
+        &format!("Section \"InputClass\"\n  Identifier \"sigmaos-keyboard\"\n  MatchIsKeyboard \"yes\"\n  Option \"XkbLayout\" \"{layout}\"\nEndSection\n"),
+    )
 }
 
 fn apply_timezone(zone: &str) -> Result<(), String> {
@@ -150,10 +155,23 @@ fn usage() -> ! {
     eprintln!("  (no flags)     Interactive wizard, then apply (needs root for apply steps)");
     eprintln!("  --defaults     Skip prompts; use built-in defaults");
     eprintln!("  --print-plan   Print the setup plan without applying it");
+    eprintln!("  --apply        Apply without prompting (use with --defaults)");
+    eprintln!();
+    eprintln!("Environment:");
+    eprintln!("  SIGMAOS_LOG    Log level filter (default: info). E.g. SIGMAOS_LOG=debug");
     std::process::exit(2)
 }
 
 fn main() {
+    // Initialise tracing; driven by SIGMAOS_LOG, falls back to "info".
+    let filter = std::env::var("SIGMAOS_LOG").unwrap_or_else(|_| "info".to_string());
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_new(&filter)
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
+        )
+        .init();
+
     let mut interactive = true;
     let mut print_plan = false;
     let mut apply = true;
@@ -172,11 +190,11 @@ fn main() {
         match Wizard::new().run(&mut ConsolePrompter) {
             Ok(a) => a,
             Err(WizardError::PromptFailed(e)) => {
-                eprintln!("sigmaos-first-boot: prompt failed: {e}");
+                error!(error = %e, "prompt failed");
                 std::process::exit(1);
             }
             Err(e) => {
-                eprintln!("sigmaos-first-boot: {e}");
+                error!(error = %e, "wizard error");
                 std::process::exit(1);
             }
         }
@@ -184,7 +202,7 @@ fn main() {
         match Wizard::new().run(&mut Defaults) {
             Ok(a) => a,
             Err(e) => {
-                eprintln!("sigmaos-first-boot: {e}");
+                error!(error = %e, "wizard error");
                 std::process::exit(1);
             }
         }
@@ -206,10 +224,15 @@ fn main() {
 
     let mut failed = false;
     for action in &actions {
+        let desc = describe(action);
         match apply_action(action) {
-            Ok(()) => println!("ok: {}", describe(action)),
+            Ok(()) => {
+                info!(action = %desc, "applied");
+                println!("ok: {desc}");
+            }
             Err(e) => {
-                eprintln!("failed: {}: {e}", describe(action));
+                error!(action = %desc, error = %e, "apply failed");
+                eprintln!("failed: {desc}: {e}");
                 failed = true;
             }
         }

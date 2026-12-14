@@ -8,3 +8,11 @@ description = "SigmaOS first-boot component SigmaOS-native component"
 [lib]
 name = "sigmaos_first_boot"
 path = "src/lib.rs"
+
+[[bin]]
+name = "sigmaos-first-boot"
+path = "src/main.rs"
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
