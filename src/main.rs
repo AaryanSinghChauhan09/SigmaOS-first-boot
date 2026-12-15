@@ -150,16 +150,16 @@ fn describe(action: &SetupAction) -> String {
     }
 }
 
+const USAGE: &str = "Usage: sigmaos-first-boot [--defaults] [--print-plan] [--apply]\n  (no flags)     Interactive wizard, then apply (needs root for apply steps)\n  --defaults     Skip prompts; use built-in defaults\n  --print-plan   Print the setup plan without applying it\n  --apply        Apply without prompting (use with --defaults)\n\nEnvironment:\n  SIGMAOS_LOG    Log level filter (default: info). E.g. SIGMAOS_LOG=debug";
+
 fn usage() -> ! {
-    eprintln!("Usage: sigmaos-first-boot [--defaults] [--print-plan] [--apply]");
-    eprintln!("  (no flags)     Interactive wizard, then apply (needs root for apply steps)");
-    eprintln!("  --defaults     Skip prompts; use built-in defaults");
-    eprintln!("  --print-plan   Print the setup plan without applying it");
-    eprintln!("  --apply        Apply without prompting (use with --defaults)");
-    eprintln!();
-    eprintln!("Environment:");
-    eprintln!("  SIGMAOS_LOG    Log level filter (default: info). E.g. SIGMAOS_LOG=debug");
-    std::process::exit(2)
+    eprintln!("{USAGE}");
+    std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn main() {
@@ -181,7 +181,7 @@ fn main() {
             "--print-plan" => print_plan = true,
             "--apply" => apply = true,
             "--no-apply" => apply = false,
-            "-h" | "--help" => usage(),
+            "-h" | "--help" => help(),
             _ => usage(),
         }
     }
