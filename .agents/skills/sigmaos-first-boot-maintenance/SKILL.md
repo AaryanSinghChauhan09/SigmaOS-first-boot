@@ -1,6 +1,6 @@
 ---
 name: sigmaos-first-boot-maintenance
-description: Maintain SigmaOS-first-boot (system): Post-install first-boot wizard for SigmaOS
+description: "Maintain SigmaOS-first-boot (system): Post-install first-boot wizard for SigmaOS"
 ---
 
 # SigmaOS-first-boot Maintenance & Parity Skill
