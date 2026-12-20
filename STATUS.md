@@ -56,6 +56,12 @@ Architectural and reliability patterns inspired by mature open-source components
 
 - [ ] Maintain `cargo test` / CI green status and keep `COMPONENT.toml` & `wiki/` synced with fleet changes.
 
+### 4.1a Debian-Edition Readiness
+
+- [ ] First-boot on the Debian edition is `sigmaos-debian-extras.service`
+      (overlay activation) + `sigmaos-live-credentials` handoff — ensure
+      this component's first-boot hooks fire after d-i install completes.
+
 ### 4.2 Architecture & Feature Roadmap (Bootloader, Kernel & Hardware Abstraction)
 
 1. Harden atomic boot-slot/state persistence with fsync barriers, checksummed headers, and deterministic rollback counters (RAUC/systemd-boot pattern).
