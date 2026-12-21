@@ -72,3 +72,9 @@ See `wiki/Architecture.md` for a full diagram.
 See `COMPONENT.toml` for the machine-readable cross-reference map.
 
 Part of the SigmaOS multi-repository component ecosystem.
+
+## See Also
+
+- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
+- [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
+- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
