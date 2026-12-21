@@ -7,3 +7,6 @@ language = "rust"
 [cross_references]
 consumed_by = ["SigmaOS-ISO"]
 consumes = ["SigmaOS-mirror", "SigmaOS-config-system", "SigmaOS-update-system", "SigmaOS-arch-system-optimizer"]
+
+[maturity]
+status = "implemented"
