@@ -8,5 +8,9 @@ language = "rust"
 consumed_by = ["SigmaOS-ISO"]
 consumes = ["SigmaOS-mirror", "SigmaOS-config-system", "SigmaOS-update-system", "SigmaOS-arch-system-optimizer"]
 
+[contract]
+provides = ["sigmaos-first-boot"]
+depends_on = []
+
 [maturity]
 status = "implemented"
