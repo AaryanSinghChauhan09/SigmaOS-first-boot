@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS Post-Installation & First-Boot Wizard
+- **Description:** Post-install first-boot wizard for SigmaOS
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-first-boot` · Version `0.1.0` · Kind `boot` · Category `Boot`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
