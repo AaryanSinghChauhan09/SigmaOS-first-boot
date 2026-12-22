@@ -3,7 +3,7 @@ name = "sigmaos_first_boot"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS first-boot component SigmaOS-native component"
+description = "Post-install first-boot wizard for SigmaOS"
 
 [lib]
 name = "sigmaos_first_boot"
