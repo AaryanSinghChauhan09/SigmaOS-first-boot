@@ -2,6 +2,7 @@
 name = "SigmaOS-first-boot"
 version = "0.1.0"
 description = "Post-install first-boot wizard for SigmaOS"
+license = "GPL-3.0-or-later"
 language = "rust"
 
 [cross_references]
