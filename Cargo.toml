@@ -3,6 +3,7 @@ name = "sigmaos_first_boot"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-first-boot"
 description = "Post-install first-boot wizard for SigmaOS"
 
 [lib]
